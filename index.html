@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de" data-lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Text-Zusammenfasser</title>
+<meta name="description" content="Fasst deutsche und englische Texte zusammen, findet Schlüsselwörter und Fristen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Project colour theme: Violett */
+  :root { --bg:#f7f4fc; --accent:#7c3aed; --accent-soft:#efe5ff; --line:#e2d8f2; --accent-2:#db2777; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#140f1f;--surface:#1d162d;--line:#33284a;--accent:#b794ff;--accent-soft:#2a1d45;--accent-2:#f472b6;color-scheme:dark; } }
+  :root[data-theme="dark"] { --bg:#140f1f;--surface:#1d162d;--line:#33284a;--accent:#b794ff;--accent-soft:#2a1d45;--accent-2:#f472b6;color-scheme:dark; }
+  .band { background: linear-gradient(120deg, var(--accent-soft), var(--bg) 70%); border-bottom: 1px solid var(--line); }
+  .band .wrap { padding-block: 36px 28px; display: grid; gap: 10px; }
+  .band h1 { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .band .label { color: var(--accent); }
+
+  main { display: grid; gap: 24px; padding-block: 32px; }
+  .intro { display: grid; gap: 10px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cols > * { min-width: 0; display: grid; gap: 12px; align-content: start; }
+  #text { min-height: 360px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat { display: grid; gap: 2px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .stat b { font: 700 1.2rem var(--font-display); font-variant-numeric: tabular-nums; }
+  ol.summary { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+  .date { border-color: var(--marigold); color: var(--marigold); font-weight: 600; }
+  input[type="range"] { width: 160px; accent-color: var(--accent); }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="https://himanisuthar-ai.github.io/">Himani <span>Suthar</span></a>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Sprache / Language">
+        <button type="button" data-setlang="de">DE</button>
+        <button type="button" data-setlang="en">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+  <section class="band"><div class="wrap">
+    <span class="label">Projekt 3 · JavaScript · NLP · Claude API</span>
+    <h1><span class="de">Text-Zusammenfasser</span><span class="en">Text Summarizer</span></h1>
+    <p><span class="de">Lange E-Mails, Briefe oder Artikel schnell verstehen. Das Werkzeug wählt die wichtigsten Sätze aus, findet Schlüsselwörter und Termine. Deutsch und Englisch werden automatisch erkannt.</span><span class="en">Understand long emails, letters or articles quickly. The tool picks the most important sentences and finds keywords and dates. German and English are detected automatically.</span></p>
+  </div></section>
+<main class="wrap">
+
+  <div class="cols">
+    <div class="panel">
+      <label class="field" for="text"><span class="de">Text (Beispielbrief geladen)</span><span class="en">Text (example letter loaded)</span></label>
+      <textarea id="text"></textarea>
+      <div class="row">
+        <button class="btn" id="run" type="button"><span class="de">Zusammenfassen</span><span class="en">Summarize</span></button>
+        <label class="note" for="ratio"><span class="de">Länge</span><span class="en">Length</span> <input id="ratio" type="range" min="10" max="60" step="5" value="30"> <span id="ratioval">30%</span></label>
+      </div>
+    </div>
+    <div class="panel" id="out" aria-live="polite"></div>
+  </div>
+
+  <details class="ai">
+    <summary><span class="de">KI-Modus: in einfacher Sprache erklären (optional)</span><span class="en">AI mode: explain in plain language (optional)</span></summary>
+    <div style="display:grid;gap:10px;margin-top:12px">
+      <p class="note"><span class="de">Benötigt einen eigenen Anthropic-API-Schlüssel. Der Schlüssel bleibt nur in diesem Browser-Tab. Der Text wird an die Claude-API gesendet, also bitte keine sensiblen Daten.</span><span class="en">Needs your own Anthropic API key. The key stays in this browser tab only. The text is sent to the Claude API, so please no sensitive data.</span></p>
+      <div class="row"><input id="key" type="password" placeholder="sk-ant-…" autocomplete="off" style="flex:1;min-width:200px"><button class="btn ghost small" id="savekey" type="button"><span class="de">Speichern</span><span class="en">Save</span></button></div>
+      <button class="btn" id="airun" type="button" style="justify-self:start"><span class="de">Mit KI erklären</span><span class="en">Explain with AI</span></button>
+      <div class="ai-out" id="aiout"></div>
+    </div>
+  </details>
+</main>
+
+<footer class="footer"><div class="wrap"><span>© 2026 Himani Suthar</span><a href="https://github.com/himanisuthar-ai/text-zusammenfasser">Code auf GitHub</a></div></footer>
+
+<script type="module">
+import { setupChrome, setupAiBox } from "./claude.js";
+import { summarize, SAMPLE_TEXT } from "./summarizer.js";
+
+setupChrome();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+$("text").value = SAMPLE_TEXT;
+
+function render() {
+  const text = $("text").value.trim();
+  if (!text) { $("out").innerHTML = `<p class="note"><span class="de">Bitte einen Text einfügen.</span><span class="en">Please paste a text.</span></p>`; return; }
+  const r = summarize(text, Number($("ratio").value) / 100);
+  $("out").innerHTML = `
+    <div class="stats">
+      <div class="stat"><span class="label"><span class="de">Sprache</span><span class="en">Language</span></span><b>${r.lang.toUpperCase()}</b></div>
+      <div class="stat"><span class="label"><span class="de">Wörter</span><span class="en">Words</span></span><b>${r.stats.words}</b></div>
+      <div class="stat"><span class="label"><span class="de">Sätze</span><span class="en">Sentences</span></span><b>${r.stats.kept}/${r.stats.sentences}</b></div>
+      <div class="stat"><span class="label"><span class="de">Lesezeit</span><span class="en">Read time</span></span><b>${r.stats.minutes} min</b></div>
+    </div>
+    <h2 style="font-size:1.15rem"><span class="de">Zusammenfassung</span><span class="en">Summary</span></h2>
+    <ol class="summary">${r.summary.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    ${r.dates.length ? `<span class="label"><span class="de">Termine und Fristen</span><span class="en">Dates and deadlines</span></span><div class="chips">${r.dates.map((d) => `<span class="chip date">${esc(d)}</span>`).join("")}</div>` : ""}
+    <span class="label"><span class="de">Schlüsselwörter</span><span class="en">Keywords</span></span>
+    <div class="chips">${r.keywords.map((k) => `<span class="chip">${esc(k)}</span>`).join("")}</div>`;
+}
+$("run").addEventListener("click", render);
+$("ratio").addEventListener("input", () => { $("ratioval").textContent = $("ratio").value + "%"; render(); });
+render();
+
+setupAiBox({
+  keyInput: $("key"), saveBtn: $("savekey"), runBtn: $("airun"), output: $("aiout"),
+  buildRequest: () => ({
+    system: "Du erklärst deutsche Briefe und Texte für Menschen, die Deutsch auf Niveau B1 lernen. Schreibe in einfacher Sprache mit kurzen Sätzen.",
+    prompt: `Erkläre diesen Text. Gib aus:\n1. Worum geht es? (2–3 Sätze)\n2. Was muss ich tun? (Liste)\n3. Wichtige Termine und Fristen\n4. Schwierige Wörter mit Erklärung (max. 5)\nDanach dieselbe Erklärung kurz auf Englisch.\n\nText:\n${$("text").value}`,
+    maxTokens: 1500,
+  }),
+});
+</script>
+</body>
+</html>
